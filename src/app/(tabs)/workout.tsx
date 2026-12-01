@@ -3,6 +3,7 @@ import { Linking, Platform, Pressable, Text, Vibration, View } from 'react-nativ
 import { router } from 'expo-router';
 import { Btn, Card, ConfirmBtn, Field, H2, Header, Muted, Screen, s } from '../../components/ui';
 import { YouTubeEmbed } from '../../components/YouTubeEmbed';
+import { needsMax, weightFor } from '../../lib/lifting';
 import { useStore } from '../../lib/store';
 import { C } from '../../lib/theme';
 import { fmtClock } from '../../lib/util';
@@ -73,6 +74,7 @@ function ActiveWorkoutView({ onFinished }: { onFinished: (msg: string) => void }
   const totalSets = plan.exercises.reduce((n, e) => n + e.sets, 0);
   const doneCount = Object.keys(a.done).length;
   const elapsed = (now - a.startedAt) / 1000;
+  const wKg = weightFor(ex, settings.prs);
 
   const toggleSet = (i: number) => {
     const key = `${ex.id}:${i}`;
@@ -82,7 +84,7 @@ function ActiveWorkoutView({ onFinished }: { onFinished: (msg: string) => void }
         delete done[key];
         return { ...x, done };
       }
-      done[key] = { reps: ex.reps, weight: ex.weight, doneAt: Date.now() };
+      done[key] = { reps: ex.reps, weight: wKg, doneAt: Date.now() };
       return { ...x, done, restEndsAt: ex.restSec ? Date.now() + ex.restSec * 1000 : undefined, restTotal: ex.restSec };
     });
   };
@@ -105,7 +107,7 @@ function ActiveWorkoutView({ onFinished }: { onFinished: (msg: string) => void }
           <H2>{ex.icon} {exName(ex)}</H2>
           <Muted>{a.exIndex + 1}/{plan.exercises.length}</Muted>
         </View>
-        <Muted style={{ marginTop: 2 }}>{ex.sets} × {ex.reps}{ex.unit === 'sec' ? ' s' : ''}{ex.weight ? ` · ${ex.weight} kg` : ''} · {t('rest_n', { n: ex.restSec })}</Muted>
+        <Muted style={{ marginTop: 2 }}>{ex.sets} × {ex.reps}{ex.unit === 'sec' ? ' s' : ''}{ex.pct ? ` · ${ex.pct}%` : ''}{wKg ? ` · ${wKg} kg` : ''} · {t('rest_n', { n: ex.restSec })}</Muted>
         <View style={{ marginTop: 12 }}>
           {ex.videoId ? <YouTubeEmbed id={ex.videoId} /> : <Muted>{t('video_none')}</Muted>}
         </View>
@@ -121,6 +123,13 @@ function ActiveWorkoutView({ onFinished }: { onFinished: (msg: string) => void }
         ) : null}
         {videoMsg ? <Muted style={{ marginTop: 6 }}>{videoMsg}</Muted> : null}
       </Card>
+
+      {needsMax(ex, settings.prs) ? (
+        <Card style={{ backgroundColor: '#fff7ed' }}>
+          <Text style={{ color: C.warn, fontWeight: '800' }}>{t('need_max')}</Text>
+          <Btn small kind="soft" style={{ alignSelf: 'flex-start', marginTop: 8 }} title={t('set_prs')} onPress={() => router.push('/prs')} />
+        </Card>
+      ) : null}
 
       {a.restEndsAt ? (
         <Card style={{ backgroundColor: C.ink }}>
@@ -145,7 +154,7 @@ function ActiveWorkoutView({ onFinished }: { onFinished: (msg: string) => void }
                 {d ? <Text style={{ color: '#fff', fontWeight: '900' }}>✓</Text> : null}
               </View>
               <Text style={[s.rowLabel, { flex: 1 }]}>{t('set_n', { n: i + 1 })}</Text>
-              <Text style={{ color: d ? C.brand : C.muted, fontWeight: '700' }}>{ex.reps}{ex.unit === 'sec' ? ' s' : ` ${t('reps_unit')}`}{ex.weight ? ` · ${ex.weight} kg` : ''}</Text>
+              <Text style={{ color: d ? C.brand : C.muted, fontWeight: '700' }}>{ex.reps}{ex.unit === 'sec' ? ' s' : ` ${t('reps_unit')}`}{wKg ? ` · ${wKg} kg` : ''}</Text>
             </Pressable>
           );
         })}

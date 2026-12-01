@@ -8,6 +8,7 @@ import { last7 } from '../../lib/selectors';
 import { C } from '../../lib/theme';
 import { HomeModuleKey } from '../../lib/types';
 import { dateKey } from '../../lib/util';
+import { PrSummary } from '../../components/PrSummary';
 import { KcalCard } from '../../components/KcalCard';
 
 export default function Home() {
@@ -21,6 +22,7 @@ export default function Home() {
     kcal: () => <KcalCard />,
     week: () => <WeekCard />,
     water: () => <WaterCard />,
+    pr: () => <PrSummary />,
   };
   return (
     <Screen>

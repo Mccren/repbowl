@@ -47,6 +47,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         await repo.setSetting('seeded', true);
         await repo.setSetting('todayPlanId', plans[0].id);
       }
+      // Settings saved by an older build may miss newer modules / fields: fill them in.
+      const have = new Set(d.settings.homeModules.map((m) => m.key));
+      d.settings = {
+        ...d.settings,
+        homeModules: [...d.settings.homeModules, ...DEFAULT_SETTINGS.homeModules.filter((m) => !have.has(m.key))],
+        prs: { ...DEFAULT_SETTINGS.prs, ...d.settings.prs },
+      };
       setData(d);
       setReady(true);
     })();

@@ -16,13 +16,15 @@ function getDb() {
     CREATE INDEX IF NOT EXISTS idx_food_logs_date ON food_logs(date);
     CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);
   `);
+  // v0.2: plans got a category column. Older databases need it added; ignore the error if it already exists.
+  try { db.execSync('ALTER TABLE plans ADD COLUMN category TEXT'); } catch {}
   return db;
 }
 
 export async function loadAll(): Promise<AppData> {
   const d = getDb();
   const plans = d.getAllSync<any>('SELECT * FROM plans ORDER BY created_at').map(
-    (r): Plan => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, exercises: JSON.parse(r.exercises), createdAt: r.created_at }),
+    (r): Plan => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, exercises: JSON.parse(r.exercises), category: r.category ?? undefined, createdAt: r.created_at }),
   );
   const sessions = d.getAllSync<any>('SELECT * FROM sessions ORDER BY started_at DESC LIMIT 500').map(
     (r): Session => ({ id: r.id, planId: r.plan_id, planName: r.plan_name, startedAt: r.started_at, finishedAt: r.finished_at, sets: JSON.parse(r.sets) }),
@@ -41,7 +43,7 @@ export async function loadAll(): Promise<AppData> {
 }
 
 export async function savePlan(p: Plan) {
-  getDb().runSync('INSERT OR REPLACE INTO plans (id, name, name_en, exercises, created_at) VALUES (?, ?, ?, ?, ?)', p.id, p.name, p.nameEn ?? null, JSON.stringify(p.exercises), p.createdAt);
+  getDb().runSync('INSERT OR REPLACE INTO plans (id, name, name_en, exercises, created_at, category) VALUES (?, ?, ?, ?, ?, ?)', p.id, p.name, p.nameEn ?? null, JSON.stringify(p.exercises), p.createdAt, p.category ?? null);
 }
 export async function deletePlan(id: string) {
   getDb().runSync('DELETE FROM plans WHERE id = ?', id);

@@ -2,6 +2,12 @@ import { getLocales } from 'expo-localization';
 import { Lang, LangPref } from './types';
 
 const zh = {
+  cat_all: '全部', category: '类别', cat_bodyweight: '徒手', cat_strength: '力量', cat_core: '核心', cat_cardio: '有氧', cat_weightlifting: '举重',
+  mod_pr: '举重 PR', pct_1rm: '%1RM', pct_of: '参考', ref_snatch: '抓举 PR', ref_cj: '挺举 PR', ref_own: '自填 1RM', own_1rm: '1RM kg', calc_weight: '≈ {n} kg',
+  need_max: '先录入 PR，才能算出重量', set_prs: '录入 PR',
+  lift_snatch: '抓举', lift_cj: '挺举', lift_total: '总成绩', prs_title: '举重 PR', prs_sub: '抓举 + 挺举 = 总成绩。%1RM 的组会按最好成绩自动算重量。',
+  pr_add: '记录新 PR', pr_kg: '重量 kg', pr_save: '保存 PR', pr_history: '历史记录', pr_none: '还没有记录', pr_need_both: '两项都录入后显示总成绩',
+  pr_new: '🎉 新纪录！', pr_note: 'PR 只保存在这台设备上。重量计算仅供参考，请根据当天状态和教练建议调整。', pr_open: '查看 / 录入 PR', wl_note_plans: '举重计划的重量由 PR 自动计算',
   edit_plan: '编辑计划', hour: '小时', minute: '分钟',
   hello: '你好 👋',
   tab_home: '首页', tab_plans: '计划', tab_workout: '训练', tab_food: '饮食', tab_settings: '设置',
@@ -50,6 +56,12 @@ const zh = {
 export type Key = keyof typeof zh;
 
 const en: Record<Key, string> = {
+  cat_all: 'All', category: 'Category', cat_bodyweight: 'Bodyweight', cat_strength: 'Strength', cat_core: 'Core', cat_cardio: 'Cardio', cat_weightlifting: 'Weightlifting',
+  mod_pr: 'Lifting PRs', pct_1rm: '%1RM', pct_of: 'Based on', ref_snatch: 'Snatch PR', ref_cj: 'C&J PR', ref_own: 'Own 1RM', own_1rm: '1RM kg', calc_weight: '≈ {n} kg',
+  need_max: 'Enter a PR first to calculate the weight', set_prs: 'Enter PRs',
+  lift_snatch: 'Snatch', lift_cj: 'Clean & jerk', lift_total: 'Total', prs_title: 'Lifting PRs', prs_sub: 'Snatch + clean & jerk = total. %1RM sets use your best result to calculate the weight.',
+  pr_add: 'Log a new PR', pr_kg: 'Weight kg', pr_save: 'Save PR', pr_history: 'History', pr_none: 'Nothing logged yet', pr_need_both: 'Log both lifts to see your total',
+  pr_new: '🎉 New record!', pr_note: 'PRs stay on this device. Calculated weights are a guide only — adjust for how you feel and your coach’s advice.', pr_open: 'View / enter PRs', wl_note_plans: 'Weightlifting plans calculate weights from your PRs',
   edit_plan: 'Edit plan', hour: 'Hour', minute: 'Minute',
   hello: 'Hi 👋',
   tab_home: 'Home', tab_plans: 'Plans', tab_workout: 'Workout', tab_food: 'Food', tab_settings: 'Settings',
