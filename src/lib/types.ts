@@ -3,13 +3,34 @@ export type LangPref = Lang | 'system';
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'snack';
 export const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
-export type Category = 'bodyweight' | 'strength' | 'core' | 'cardio' | 'weightlifting';
-export const CATEGORIES: Category[] = ['bodyweight', 'strength', 'core', 'cardio', 'weightlifting'];
-export const CATEGORY_ICON: Record<Category, string> = { bodyweight: '🤸', strength: '🏋️', core: '🧘', cardio: '🏃', weightlifting: '🥇' };
-/** Reference for %1RM sets: the snatch PR, the clean & jerk PR, or a 1RM typed on the exercise itself. */
-export type PctRef = 'snatch' | 'cj' | 'own';
-export type LiftKey = 'snatch' | 'cj';
-export interface PR { id: string; kg: number; at: number }
+export type Category = 'combat' | 'bodybuilding' | 'powerlifting' | 'fatloss' | 'weightlifting';
+export const CATEGORIES: Category[] = ['combat', 'bodybuilding', 'powerlifting', 'fatloss', 'weightlifting'];
+export const CATEGORY_ICON: Record<Category, string> = { combat: '🥊', bodybuilding: '💪', powerlifting: '🏋️', fatloss: '🔥', weightlifting: '🥇' };
+
+/** Maps categories from v0.1/v0.2 builds (and missing ones) onto the five current categories. */
+export function migrateCategory(c?: string | null): Category {
+  if ((CATEGORIES as string[]).includes(c ?? '')) return c as Category;
+  switch (c) {
+    case 'strength': return 'powerlifting';
+    case 'core': return 'bodybuilding';
+    case 'cardio':
+    case 'bodyweight':
+    default: return 'fatloss';
+  }
+}
+
+/** Lifts that have a PR history. snatch + cj = weightlifting total; squat + bench + deadlift = powerlifting total. */
+export type LiftKey = 'snatch' | 'cj' | 'squat' | 'bench' | 'deadlift';
+export const LIFTS: LiftKey[] = ['snatch', 'cj', 'squat', 'bench', 'deadlift'];
+export const WL_LIFTS: LiftKey[] = ['snatch', 'cj'];
+export const PL_LIFTS: LiftKey[] = ['squat', 'bench', 'deadlift'];
+/** Reference for %1RM sets: a PR lift, or a 1RM typed on the exercise itself. */
+export type PctRef = LiftKey | 'own';
+/** kg x reps. reps = 1 is a true single; more reps are turned into an estimated 1RM (e1RM). */
+export interface PR { id: string; kg: number; reps?: number; at: number }
+
+export interface TimerCfg { rounds: number; workSec: number; restSec: number }
+export type TimerMode = 'rounds' | 'interval';
 
 export interface Exercise {
   id: string;
@@ -81,7 +102,7 @@ export interface FoodLog {
   createdAt: number;
 }
 
-export type HomeModuleKey = 'plan' | 'kcal' | 'week' | 'water' | 'pr';
+export type HomeModuleKey = 'plan' | 'kcal' | 'week' | 'water' | 'pr' | 'plpr';
 export interface HomeModule { key: HomeModuleKey; on: boolean }
 
 export type ReminderKey = 'workout' | 'meal' | 'water';
@@ -106,7 +127,9 @@ export interface Settings {
   aiConsentAt?: number;
   todayPlanId?: string;
   water: Record<string, number>; // date -> cups
-  prs: Record<LiftKey, PR[]>; // Olympic weightlifting PR history (best = max kg)
+  prs: Record<LiftKey, PR[]>; // PR history (best = highest e1RM)
+  timers: Record<TimerMode, TimerCfg>;
+  seedVersion?: number;
   active?: ActiveWorkout | null;
   seeded?: boolean;
 }
@@ -121,6 +144,7 @@ export const DEFAULT_SETTINGS: Settings = {
     { key: 'week', on: true },
     { key: 'water', on: true },
     { key: 'pr', on: false },
+    { key: 'plpr', on: false },
   ],
   reminders: {
     workout: { on: false, hour: 18, minute: 30 },
@@ -129,7 +153,11 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   aiEnabled: false,
   water: {},
-  prs: { snatch: [], cj: [] },
+  prs: { snatch: [], cj: [], squat: [], bench: [], deadlift: [] },
+  timers: {
+    rounds: { rounds: 5, workSec: 180, restSec: 60 },
+    interval: { rounds: 8, workSec: 40, restSec: 20 },
+  },
   active: null,
 };
 

@@ -21,6 +21,11 @@ export default function Workout() {
       <Screen>
         <Header title={t('workout')} />
         {flash ? <Card style={{ backgroundColor: C.brandSoft }}><Text style={{ color: C.brand, fontWeight: '800' }}>{flash}</Text></Card> : null}
+        <H2>{t('timers')}</H2>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <Btn style={{ flex: 1 }} kind="soft" title={t('timer_rounds')} onPress={() => router.push({ pathname: '/timer', params: { mode: 'rounds' } })} />
+          <Btn style={{ flex: 1 }} kind="soft" title={t('timer_interval')} onPress={() => router.push({ pathname: '/timer', params: { mode: 'interval' } })} />
+        </View>
         <H2>{t('pick_plan')}</H2>
         {plans.map((p) => (
           <Card key={p.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -38,7 +43,7 @@ export default function Workout() {
               <Text style={s.rowLabel}>{planName(plans.find((p) => p.id === x.planId)) || x.planName}</Text>
               <Muted>{new Date(x.finishedAt).toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-NZ', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</Muted>
             </View>
-            <Text style={{ color: C.muted, fontWeight: '700' }}>{t('sets_done', { n: x.sets.length })} · {fmtClock((x.finishedAt - x.startedAt) / 1000)}</Text>
+            <Text style={{ color: C.muted, fontWeight: '700' }}>{x.planId.startsWith('timer:') ? t('rounds_done', { n: x.sets.length }) : t('sets_done', { n: x.sets.length })} · {fmtClock((x.finishedAt - x.startedAt) / 1000)}</Text>
           </Card>
         ))}
       </Screen>

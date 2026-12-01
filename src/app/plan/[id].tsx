@@ -19,7 +19,7 @@ export default function PlanEditor() {
   const [libCat, setLibCat] = useState<Category | null>(null);
   if (!plan) return <Screen><BackHeader title="" /><Muted>404</Muted></Screen>;
 
-  const cat: Category = libCat ?? plan.category ?? 'bodyweight';
+  const cat: Category = libCat ?? plan.category ?? 'bodybuilding';
   const save = (patch: Partial<Plan>) => upsertPlan({ ...plan, ...patch });
   const setEx = (exId: string, patch: Partial<Exercise>) => save({ exercises: plan.exercises.map((e) => (e.id === exId ? { ...e, ...patch } : e)) });
   const move = (i: number, d: number) => {
@@ -40,9 +40,9 @@ export default function PlanEditor() {
       <Card>
         <Text style={s.small}>{t('category')}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-          {CATEGORIES.map((c) => <Chip key={c} label={`${CATEGORY_ICON[c]} ${t(`cat_${c}`)}`} on={(plan.category ?? 'bodyweight') === c} onPress={() => { save({ category: c }); setLibCat(null); }} />)}
+          {CATEGORIES.map((c) => <Chip key={c} label={`${CATEGORY_ICON[c]} ${t(`cat_${c}`)}`} on={(plan.category ?? 'bodybuilding') === c} onPress={() => { save({ category: c }); setLibCat(null); }} />)}
         </View>
-        {plan.category === 'weightlifting' ? <Muted style={{ fontSize: 12, marginTop: 8 }}>{t('wl_note_plans')}</Muted> : null}
+        {plan.category === 'weightlifting' || plan.category === 'powerlifting' ? <Muted style={{ fontSize: 12, marginTop: 8 }}>{t('wl_note_plans')}</Muted> : null}
       </Card>
       <H2>{t('exercises')}</H2>
       {plan.exercises.map((e, i) => (
@@ -74,6 +74,7 @@ export default function PlanEditor() {
 function ExerciseEditor({ e, name, onChange, onUp, onDown, onDelete }: { e: Exercise; name: string; onChange: (p: Partial<Exercise>) => void; onUp: () => void; onDown: () => void; onDelete: () => void }) {
   const { t, settings } = useStore();
   const prs = settings.prs;
+  const refs: PctRef[] = e.category === 'powerlifting' ? ['squat', 'bench', 'deadlift', 'own'] : ['snatch', 'cj', 'own'];
   const [link, setLink] = useState('');
   const [msg, setMsg] = useState('');
   const applyLink = async () => {
@@ -102,17 +103,17 @@ function ExerciseEditor({ e, name, onChange, onUp, onDown, onDelete }: { e: Exer
         {!e.pct ? <Stepper label={t('weight')} value={e.weight} step={2.5} onChange={(v) => onChange({ weight: v })} /> : null}
         <Stepper label={t('rest')} value={e.restSec} step={15} onChange={(v) => onChange({ restSec: v })} />
       </View>
-      {e.pct || e.category === 'weightlifting' ? (
+      {e.pct || e.category === 'weightlifting' || e.category === 'powerlifting' ? (
         <View style={{ marginTop: 12, gap: 8 }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
-            <Stepper label={t('pct_1rm')} value={e.pct ?? 0} step={5} onChange={(v) => onChange(v > 0 ? { pct: Math.min(120, v), pctOf: e.pctOf ?? 'snatch' } : { pct: undefined, pctOf: undefined })} />
+            <Stepper label={t('pct_1rm')} value={e.pct ?? 0} step={5} onChange={(v) => onChange(v > 0 ? { pct: Math.min(120, v), pctOf: e.pctOf ?? refs[0] } : { pct: undefined, pctOf: undefined })} />
             {e.pct && e.pctOf === 'own' ? <Stepper label={t('own_1rm')} value={e.max1rm ?? 0} step={2.5} onChange={(v) => onChange({ max1rm: v })} /> : null}
           </View>
           {e.pct ? (
             <>
               <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                 <Text style={s.small}>{t('pct_of')}</Text>
-                {(['snatch', 'cj', 'own'] as PctRef[]).map((r) => <Chip key={r} label={t(`ref_${r}`)} on={e.pctOf === r} onPress={() => onChange({ pctOf: r })} />)}
+                {refs.map((r) => <Chip key={r} label={t(`ref_${r}`)} on={e.pctOf === r} onPress={() => onChange({ pctOf: r })} />)}
               </View>
               <Text style={{ fontWeight: '800', color: needsMax(e, prs) ? C.warn : C.brand }}>
                 {needsMax(e, prs) ? t('need_max') : `${e.pct}% × ${refMax(e, prs)} kg ${t('calc_weight', { n: weightFor(e, prs) })}`}

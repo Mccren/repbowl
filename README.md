@@ -1,4 +1,4 @@
-# RepBowl · 一碗练 — app (v0.2.0)
+# RepBowl · 一碗练 — app (v0.3.0)
 
 Expo SDK 58 + React Native 0.88 + TypeScript + expo-router. No account, no backend, no payments.
 
@@ -17,9 +17,14 @@ npx expo export --platform web   # static web build in dist/
 - `src/lib/i18n.ts` — zh / en strings · `off.ts` Open Food Facts · `youtube.ts` link parsing + oEmbed check · `reminders.ts` local notifications
 - `*.web.tsx` files replace native-only pieces (WebView, camera) in the browser preview
 
-## Categories
-Five exercise/plan categories: bodyweight, strength, core, cardio and **weightlifting** (Olympic lifting).
-Weightlifting has a 10-move library, %1RM sets (reference = snatch PR, clean & jerk PR, or an own 1RM), a PR screen (`/prs`; snatch + C&J = total) and 2 sample plans. See `src/lib/lifting.ts`.
+## Categories (exactly five)
+- 🥊 **Combat / 搏击** — 11 moves, round timer (default 3:00 rounds / 1:00 rest, adjustable rounds)
+- 💪 **Bodybuilding / 健美** — 12 isolation/hypertrophy moves, 8–15 reps
+- 🏋️ **Powerlifting / 力量举/健力** — 12 moves, %1RM sets, PR log with e1RM (Epley) and squat+bench+deadlift total
+- 🔥 **Fat loss / 减脂** — 12 circuit/HIIT moves, interval timer (default 40s work / 20s rest × 8)
+- 🥇 **Weightlifting / 举重** — 10 Olympic-lift moves, %1RM sets, snatch / C&J PRs + total
+
+Each has 2 sample plans. Old v0.1/v0.2 categories migrate automatically (strength→powerlifting, core→bodybuilding, bodyweight/cardio/none→fat loss). See `src/lib/seed.ts`, `lifting.ts`, `src/app/timer.tsx`, `src/app/prs.tsx`.
 
 ## Stubbed / not yet built
 - Pro purchase (StoreKit/IAP) — prices shown only

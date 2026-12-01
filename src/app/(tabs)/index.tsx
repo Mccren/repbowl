@@ -22,7 +22,8 @@ export default function Home() {
     kcal: () => <KcalCard />,
     week: () => <WeekCard />,
     water: () => <WaterCard />,
-    pr: () => <PrSummary />,
+    pr: () => <PrSummary group="wl" />,
+    plpr: () => <PrSummary group="pl" />,
   };
   return (
     <Screen>

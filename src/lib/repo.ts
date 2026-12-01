@@ -1,6 +1,6 @@
 // Native storage: on-device SQLite via expo-sqlite. No account, no server.
 import * as SQLite from 'expo-sqlite';
-import { AppData, DEFAULT_SETTINGS, Dish, FoodLog, Plan, Session, Settings } from './types';
+import { AppData, DEFAULT_SETTINGS, Dish, FoodLog, migrateCategory, Plan, Session, Settings } from './types';
 
 let db: SQLite.SQLiteDatabase | null = null;
 
@@ -18,13 +18,20 @@ function getDb() {
   `);
   // v0.2: plans got a category column. Older databases need it added; ignore the error if it already exists.
   try { db.execSync('ALTER TABLE plans ADD COLUMN category TEXT'); } catch {}
+  // v0.3: categories were replaced (bodyweight/strength/core/cardio -> combat/bodybuilding/powerlifting/fatloss/weightlifting).
+  // strength -> powerlifting, core -> bodybuilding, bodyweight/cardio/none -> fatloss. Safe to run on every start.
+  db.execSync(`UPDATE plans SET category = CASE
+      WHEN category IN ('combat','bodybuilding','powerlifting','fatloss','weightlifting') THEN category
+      WHEN category = 'strength' THEN 'powerlifting'
+      WHEN category = 'core' THEN 'bodybuilding'
+      ELSE 'fatloss' END;`);
   return db;
 }
 
 export async function loadAll(): Promise<AppData> {
   const d = getDb();
   const plans = d.getAllSync<any>('SELECT * FROM plans ORDER BY created_at').map(
-    (r): Plan => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, exercises: JSON.parse(r.exercises), category: r.category ?? undefined, createdAt: r.created_at }),
+    (r): Plan => ({ id: r.id, name: r.name, nameEn: r.name_en ?? undefined, exercises: (JSON.parse(r.exercises) as Plan['exercises']).map((e) => ({ ...e, category: e.category ? migrateCategory(e.category) : undefined })), category: migrateCategory(r.category), createdAt: r.created_at }),
   );
   const sessions = d.getAllSync<any>('SELECT * FROM sessions ORDER BY started_at DESC LIMIT 500').map(
     (r): Session => ({ id: r.id, planId: r.plan_id, planName: r.plan_name, startedAt: r.started_at, finishedAt: r.finished_at, sets: JSON.parse(r.sets) }),

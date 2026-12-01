@@ -16,7 +16,7 @@ export default function Plans() {
   const shown = plans.filter((p) => filter === 'all' || p.category === filter);
   const newPlan = () => {
     const id = uid();
-    upsertPlan({ id, name: t('untitled_plan'), exercises: [], category: filter === 'all' ? 'bodyweight' : filter, createdAt: Date.now() });
+    upsertPlan({ id, name: t('untitled_plan'), exercises: [], category: filter === 'all' ? 'bodybuilding' : filter, createdAt: Date.now() });
     router.push({ pathname: '/plan/[id]', params: { id } });
   };
   return (
@@ -26,7 +26,10 @@ export default function Plans() {
         <Chip label={t('cat_all')} on={filter === 'all'} onPress={() => setFilter('all')} />
         {CATEGORIES.map((c) => <Chip key={c} label={`${CATEGORY_ICON[c]} ${t(`cat_${c}`)}`} on={filter === c} onPress={() => setFilter(c)} />)}
       </View>
-      {filter === 'weightlifting' ? <PrSummary /> : null}
+      {filter === 'weightlifting' ? <PrSummary group="wl" /> : null}
+      {filter === 'powerlifting' ? <PrSummary group="pl" /> : null}
+      {filter === 'combat' ? <Btn kind="soft" title={t('timer_rounds')} onPress={() => router.push({ pathname: '/timer', params: { mode: 'rounds' } })} /> : null}
+      {filter === 'fatloss' ? <Btn kind="soft" title={t('timer_interval')} onPress={() => router.push({ pathname: '/timer', params: { mode: 'interval' } })} /> : null}
       <Btn title={t('new_plan')} onPress={newPlan} />
       {shown.map((p) => {
         const isToday = settings.todayPlanId === p.id;

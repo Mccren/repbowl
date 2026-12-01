@@ -2,8 +2,8 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import * as repo from './repo';
 import { syncReminders } from './reminders';
 import { resolveLang, t as translate, Key } from './i18n';
-import { seedDishes, seedPlans } from './seed';
-import { ActiveWorkout, AppData, DEFAULT_SETTINGS, Dish, FoodLog, Lang, Plan, Session, Settings } from './types';
+import { seedDishes, seedPlans, seedPlansFor } from './seed';
+import { ActiveWorkout, AppData, CATEGORIES, DEFAULT_SETTINGS, Dish, FoodLog, Lang, Plan, Session, Settings } from './types';
 import { dateKey, uid } from './util';
 
 interface Store extends AppData {
@@ -22,6 +22,7 @@ interface Store extends AppData {
   startWorkout: (planId: string) => void;
   updateActive: (fn: (a: ActiveWorkout) => ActiveWorkout) => void;
   finishWorkout: (save: boolean) => Session | null;
+  logSession: (s: Session) => void;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -45,7 +46,17 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         d.dishes = dishes;
         d.settings = { ...d.settings, seeded: true, todayPlanId: plans[0].id };
         await repo.setSetting('seeded', true);
+        await repo.setSetting('seedVersion', 3);
+        d.settings.seedVersion = 3;
         await repo.setSetting('todayPlanId', plans[0].id);
+      } else if ((d.settings.seedVersion ?? 0) < 3) {
+        // v0.3 upgrade: give every category that has no plans yet its sample plans (existing plans are kept).
+        for (const c of CATEGORIES) {
+          if (d.plans.some((p) => p.category === c)) continue;
+          for (const p of seedPlansFor(c)) { await repo.savePlan(p); d.plans.push(p); }
+        }
+        await repo.setSetting('seedVersion', 3);
+        d.settings.seedVersion = 3;
       }
       // Settings saved by an older build may miss newer modules / fields: fill them in.
       const have = new Set(d.settings.homeModules.map((m) => m.key));
@@ -53,6 +64,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ...d.settings,
         homeModules: [...d.settings.homeModules, ...DEFAULT_SETTINGS.homeModules.filter((m) => !have.has(m.key))],
         prs: { ...DEFAULT_SETTINGS.prs, ...d.settings.prs },
+        timers: { ...DEFAULT_SETTINGS.timers, ...d.settings.timers },
       };
       setData(d);
       setReady(true);
@@ -118,6 +130,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       updateActive: (fn) => {
         const a = dataRef.current.settings.active;
         if (a) setSettings({ active: fn(a) });
+      },
+      logSession: (x) => {
+        setData((d) => ({ ...d, sessions: [x, ...d.sessions] }));
+        repo.saveSession(x);
       },
       finishWorkout: (save) => {
         const a = dataRef.current.settings.active;

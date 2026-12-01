@@ -2,10 +2,18 @@ import { getLocales } from 'expo-localization';
 import { Lang, LangPref } from './types';
 
 const zh = {
-  cat_all: '全部', category: '类别', cat_bodyweight: '徒手', cat_strength: '力量', cat_core: '核心', cat_cardio: '有氧', cat_weightlifting: '举重',
+  ref_squat: '深蹲 e1RM', ref_bench: '卧推 e1RM', ref_deadlift: '硬拉 e1RM',
+  lift_squat: '深蹲', lift_bench: '卧推', lift_deadlift: '硬拉', pr_reps: '次数', pr_group_wl: '举重', pr_group_pl: '力量举/健力',
+  total_e1rm: '总成绩（e1RM）', total_actual: '实测 1RM 总成绩', pr_e1rm: 'e1RM ≈ {n} kg', pr_e1rm_note: 'e1RM（估算 1RM）= 重量 ×（1 + 次数 ÷ 30），Epley 公式；做 1 次就是实测。总成绩 = 深蹲 + 卧推 + 硬拉。', pr_need_three: '三项都录入后显示总成绩', pr_best_from: '{kg}×{reps}',
+  timers: '计时器', timer_rounds: '🥊 回合计时器', timer_interval: '⏱ 间歇计时器', timer_rounds_title: '回合计时器（搏击）', timer_interval_title: '间歇计时器（减脂）',
+  tm_rounds: '回合数', tm_work: '运动 秒', tm_rest: '休息 秒', tm_presets: '预设', tm_start: '▶ 开始', tm_pause: '⏸ 暂停', tm_resume: '▶ 继续', tm_reset: '重置', tm_total: '总时长 {t}',
+  tm_ready: '准备', tm_fight: '开打', tm_work_phase: '运动', tm_rest_phase: '休息', tm_round: '第 {n} / {N} 回合', tm_done: '完成 ✓ 已记入训练记录', rounds_done: '{n} 回合',
+  tm_hint_rounds: '默认 3 分钟一回合、休息 1 分钟；回合数、时间都能改。手机会在换阶段时震动。', tm_hint_interval: '默认运动 40 秒 / 休息 20 秒，共 8 轮；可以改成 Tabata（20/10）等。手机会在换阶段时震动。',
+  cat_all: '全部', category: '类别', cat_combat: '搏击', cat_bodybuilding: '健美', cat_powerlifting: '力量举/健力', cat_fatloss: '减脂', cat_weightlifting: '举重',
+  mod_plpr: '力量举总成绩',
   mod_pr: '举重 PR', pct_1rm: '%1RM', pct_of: '参考', ref_snatch: '抓举 PR', ref_cj: '挺举 PR', ref_own: '自填 1RM', own_1rm: '1RM kg', calc_weight: '≈ {n} kg',
   need_max: '先录入 PR，才能算出重量', set_prs: '录入 PR',
-  lift_snatch: '抓举', lift_cj: '挺举', lift_total: '总成绩', prs_title: '举重 PR', prs_sub: '抓举 + 挺举 = 总成绩。%1RM 的组会按最好成绩自动算重量。',
+  lift_snatch: '抓举', lift_cj: '挺举', lift_total: '总成绩', prs_title: 'PR 记录', prs_sub: '举重：抓举 + 挺举 = 总成绩。力量举/健力：深蹲 + 卧推 + 硬拉 = 总成绩。%1RM 的组会按最好成绩自动算重量。',
   pr_add: '记录新 PR', pr_kg: '重量 kg', pr_save: '保存 PR', pr_history: '历史记录', pr_none: '还没有记录', pr_need_both: '两项都录入后显示总成绩',
   pr_new: '🎉 新纪录！', pr_note: 'PR 只保存在这台设备上。重量计算仅供参考，请根据当天状态和教练建议调整。', pr_open: '查看 / 录入 PR', wl_note_plans: '举重计划的重量由 PR 自动计算',
   edit_plan: '编辑计划', hour: '小时', minute: '分钟',
@@ -56,10 +64,18 @@ const zh = {
 export type Key = keyof typeof zh;
 
 const en: Record<Key, string> = {
-  cat_all: 'All', category: 'Category', cat_bodyweight: 'Bodyweight', cat_strength: 'Strength', cat_core: 'Core', cat_cardio: 'Cardio', cat_weightlifting: 'Weightlifting',
+  ref_squat: 'Squat e1RM', ref_bench: 'Bench e1RM', ref_deadlift: 'Deadlift e1RM',
+  lift_squat: 'Squat', lift_bench: 'Bench', lift_deadlift: 'Deadlift', pr_reps: 'Reps', pr_group_wl: 'Weightlifting', pr_group_pl: 'Powerlifting',
+  total_e1rm: 'Total (e1RM)', total_actual: 'Actual 1RM total', pr_e1rm: 'e1RM ≈ {n} kg', pr_e1rm_note: 'e1RM (estimated 1RM) = weight × (1 + reps ÷ 30), Epley formula; 1 rep is the real thing. Total = squat + bench + deadlift.', pr_need_three: 'Log all three lifts to see your total', pr_best_from: '{kg}×{reps}',
+  timers: 'Timers', timer_rounds: '🥊 Round timer', timer_interval: '⏱ Interval timer', timer_rounds_title: 'Round timer (combat)', timer_interval_title: 'Interval timer (fat loss)',
+  tm_rounds: 'Rounds', tm_work: 'Work sec', tm_rest: 'Rest sec', tm_presets: 'Presets', tm_start: '▶ Start', tm_pause: '⏸ Pause', tm_resume: '▶ Resume', tm_reset: 'Reset', tm_total: 'Total {t}',
+  tm_ready: 'Get ready', tm_fight: 'FIGHT', tm_work_phase: 'WORK', tm_rest_phase: 'REST', tm_round: 'Round {n} / {N}', tm_done: 'Done ✓ saved to your workout history', rounds_done: '{n} rounds',
+  tm_hint_rounds: 'Default 3-min rounds with 1-min rest; rounds and times are adjustable. The phone vibrates at each change.', tm_hint_interval: 'Default 40 s work / 20 s rest × 8; switch to Tabata (20/10) and more. The phone vibrates at each change.',
+  cat_all: 'All', category: 'Category', cat_combat: 'Combat', cat_bodybuilding: 'Bodybuilding', cat_powerlifting: 'Powerlifting', cat_fatloss: 'Fat loss', cat_weightlifting: 'Weightlifting',
+  mod_plpr: 'Powerlifting total',
   mod_pr: 'Lifting PRs', pct_1rm: '%1RM', pct_of: 'Based on', ref_snatch: 'Snatch PR', ref_cj: 'C&J PR', ref_own: 'Own 1RM', own_1rm: '1RM kg', calc_weight: '≈ {n} kg',
   need_max: 'Enter a PR first to calculate the weight', set_prs: 'Enter PRs',
-  lift_snatch: 'Snatch', lift_cj: 'Clean & jerk', lift_total: 'Total', prs_title: 'Lifting PRs', prs_sub: 'Snatch + clean & jerk = total. %1RM sets use your best result to calculate the weight.',
+  lift_snatch: 'Snatch', lift_cj: 'Clean & jerk', lift_total: 'Total', prs_title: 'PR tracking', prs_sub: 'Weightlifting: snatch + clean & jerk = total. Powerlifting: squat + bench + deadlift = total. %1RM sets use your best result to calculate the weight.',
   pr_add: 'Log a new PR', pr_kg: 'Weight kg', pr_save: 'Save PR', pr_history: 'History', pr_none: 'Nothing logged yet', pr_need_both: 'Log both lifts to see your total',
   pr_new: '🎉 New record!', pr_note: 'PRs stay on this device. Calculated weights are a guide only — adjust for how you feel and your coach’s advice.', pr_open: 'View / enter PRs', wl_note_plans: 'Weightlifting plans calculate weights from your PRs',
   edit_plan: 'Edit plan', hour: 'Hour', minute: 'Minute',

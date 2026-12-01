@@ -1,5 +1,5 @@
 // Web preview storage: localStorage (the phone app uses SQLite, see repo.ts).
-import { AppData, DEFAULT_SETTINGS, Dish, FoodLog, Plan, Session, Settings } from './types';
+import { AppData, DEFAULT_SETTINGS, Dish, FoodLog, migrateCategory, Plan, Session, Settings } from './types';
 
 const K = 'repbowl:v1:';
 const ls = () => (typeof localStorage !== 'undefined' ? localStorage : null);
@@ -26,7 +26,9 @@ function remove(table: string, id: string) {
 
 export async function loadAll(): Promise<AppData> {
   return {
-    plans: read<Plan[]>('plans', []).sort((a, b) => a.createdAt - b.createdAt),
+    plans: read<Plan[]>('plans', [])
+      .map((p) => ({ ...p, category: migrateCategory(p.category), exercises: p.exercises.map((e) => ({ ...e, category: e.category ? migrateCategory(e.category) : undefined })) }))
+      .sort((a, b) => a.createdAt - b.createdAt),
     sessions: read<Session[]>('sessions', []).sort((a, b) => b.startedAt - a.startedAt),
     dishes: read<Dish[]>('dishes', []),
     logs: read<FoodLog[]>('food_logs', []),
