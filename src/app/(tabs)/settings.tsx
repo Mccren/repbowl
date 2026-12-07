@@ -7,6 +7,7 @@ import { HomeModulesEditor } from '../../components/HomeModulesEditor';
 import { remindersSupported } from '../../lib/reminders';
 import { storageLabel, useStore } from '../../lib/store';
 import { C } from '../../lib/theme';
+import { HOLIDAYS, HOLIDAY_PREVIEW_AUTO } from '../../lib/holidays';
 import { ReminderKey } from '../../lib/types';
 import { pad2 } from '../../lib/util';
 
@@ -27,6 +28,25 @@ export default function Settings() {
           <Chip label="简体中文" on={settings.lang === 'zh'} onPress={() => setSettings({ lang: 'zh' })} />
           <Chip label="English" on={settings.lang === 'en'} onPress={() => setSettings({ lang: 'en' })} />
         </View>
+      </Card>
+
+      <Card>
+        <H2>{t('holiday_theme')}</H2>
+        <Row label={t('holiday_theme')} desc={t('holiday_theme_desc')} right={
+          <Toggle value={settings.holidayTheme !== false} onChange={(v) => setSettings({ holidayTheme: v, holidayPreview: v ? (settings.holidayPreview ?? 'auto') : 'auto' })} />
+        } />
+        {settings.holidayTheme !== false ? (
+          <View style={{ marginTop: 8 }}>
+            <Text style={s.rowLabel}>{t('holiday_preview')}</Text>
+            <Muted style={{ fontSize: 12, marginTop: 4 }}>{t('holiday_preview_desc')}</Muted>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+              <Chip label={t('holiday_auto')} on={(settings.holidayPreview ?? 'auto') === HOLIDAY_PREVIEW_AUTO} onPress={() => setSettings({ holidayPreview: 'auto' })} />
+              {HOLIDAYS.map((h) => (
+                <Chip key={h.id} label={`${h.emoji} ${t(`holiday_name_${h.id}`)}`} on={settings.holidayPreview === h.id} onPress={() => setSettings({ holidayPreview: h.id })} />
+              ))}
+            </View>
+          </View>
+        ) : null}
       </Card>
 
       <Card>

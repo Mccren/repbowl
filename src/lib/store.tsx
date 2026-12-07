@@ -65,6 +65,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         homeModules: [...d.settings.homeModules, ...DEFAULT_SETTINGS.homeModules.filter((m) => !have.has(m.key))],
         prs: { ...DEFAULT_SETTINGS.prs, ...d.settings.prs },
         timers: { ...DEFAULT_SETTINGS.timers, ...d.settings.timers },
+        holidayTheme: d.settings.holidayTheme !== false,
+        holidayPreview: d.settings.holidayPreview ?? 'auto',
       };
       setData(d);
       setReady(true);

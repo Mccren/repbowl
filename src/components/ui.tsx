@@ -6,9 +6,9 @@ import { useStore } from '../lib/store';
 
 export function Screen({ children, scroll = true }: { children: React.ReactNode; scroll?: boolean }) {
   const insets = useSafeAreaInsets();
-  if (!scroll) return <View style={[s.screen, { paddingTop: insets.top + 8 }]}>{children}</View>;
+  if (!scroll) return <View style={[s.screen, { paddingTop: insets.top + 8, backgroundColor: C.bg }]}>{children}</View>;
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={[s.screen, { paddingTop: insets.top + 8, paddingBottom: 32 }]} keyboardShouldPersistTaps="handled">
+    <ScrollView style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={[s.screen, { paddingTop: insets.top + 8, paddingBottom: 32, backgroundColor: C.bg }]} keyboardShouldPersistTaps="handled">
       {children}
     </ScrollView>
   );
@@ -19,7 +19,7 @@ export function LangToggle() {
   return (
     <View style={s.seg}>
       {(['zh', 'en'] as const).map((l) => (
-        <Pressable key={l} onPress={() => setSettings({ lang: l })} style={[s.segBtn, lang === l && s.segOn]} accessibilityRole="button">
+        <Pressable key={l} onPress={() => setSettings({ lang: l })} style={[s.segBtn, lang === l && { backgroundColor: C.brand }]} accessibilityRole="button">
           <Text style={[s.segTxt, lang === l && { color: '#fff' }]}>{l === 'zh' ? '中' : 'EN'}</Text>
         </Pressable>
       ))}
@@ -59,7 +59,7 @@ export function ConfirmBtn({ title, confirmTitle, onConfirm, small = true }: { t
 
 export function Chip({ label, on, onPress }: { label: string; on?: boolean; onPress?: () => void }) {
   return (
-    <Pressable onPress={onPress} style={[s.chip, on && { backgroundColor: C.brand }]}>
+    <Pressable onPress={onPress} style={[s.chip, { backgroundColor: on ? C.brand : C.chip }]}>
       <Text style={[{ fontSize: 13, fontWeight: '600', color: C.ink }, on && { color: '#fff' }]}>{label}</Text>
     </Pressable>
   );
@@ -70,9 +70,9 @@ export function Stepper({ label, value, onChange, step = 1, min = 0 }: { label: 
     <View style={s.stepper}>
       <Text style={s.small}>{label}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Pressable style={s.stepBtn} onPress={() => onChange(Math.max(min, +(value - step).toFixed(2)))}><Text style={s.stepTxt}>−</Text></Pressable>
+        <Pressable style={[s.stepBtn, { backgroundColor: C.chip }]} onPress={() => onChange(Math.max(min, +(value - step).toFixed(2)))}><Text style={[s.stepTxt, { color: C.brand }]}>−</Text></Pressable>
         <Text style={{ minWidth: 34, textAlign: 'center', fontWeight: '700', color: C.ink }}>{value}</Text>
-        <Pressable style={s.stepBtn} onPress={() => onChange(+(value + step).toFixed(2))}><Text style={s.stepTxt}>＋</Text></Pressable>
+        <Pressable style={[s.stepBtn, { backgroundColor: C.chip }]} onPress={() => onChange(+(value + step).toFixed(2))}><Text style={[s.stepTxt, { color: C.brand }]}>＋</Text></Pressable>
       </View>
     </View>
   );
@@ -108,7 +108,7 @@ export function Row({ label, desc, right, onPress }: { label: string; desc?: str
 }
 
 export const Toggle = ({ value, onChange, disabled }: { value: boolean; onChange: (v: boolean) => void; disabled?: boolean }) => (
-  <Switch value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: C.brand2, false: '#d5dcda' }} thumbColor="#fff" />
+  <Switch value={value} onValueChange={onChange} disabled={disabled} trackColor={{ true: C.brand, false: '#d5dcda' }} thumbColor="#fff" />
 );
 
 export const MacroBoxes = ({ p, c, f }: { p: number; c: number; f: number }) => {

@@ -2,6 +2,11 @@ import { getLocales } from 'expo-localization';
 import { Lang, LangPref } from './types';
 
 const zh = {
+  holiday_theme: '节日主题', holiday_theme_desc: '到节日时自动换配色，并在首页显示问候和挑战。关掉则一直用日常配色。',
+  holiday_preview: '预览节日（开发）', holiday_preview_desc: '用来提前看春节等还没到的节日，不会改日期。选「自动」则跟随今天。',
+  holiday_auto: '自动', holiday_off_preview: '日常',
+  holiday_name_christmas: '圣诞 / 新年', holiday_name_cny: '春节', holiday_name_lantern: '元宵',
+  challenge_progress: '{n} / {t} 天', challenge_done: '完成了！', challenge_local: '按本地完成的训练日自动计数，没有账号。',
   ref_squat: '深蹲 e1RM', ref_bench: '卧推 e1RM', ref_deadlift: '硬拉 e1RM',
   lift_squat: '深蹲', lift_bench: '卧推', lift_deadlift: '硬拉', pr_reps: '次数', pr_group_wl: '举重', pr_group_pl: '力量举/健力',
   total_e1rm: '总成绩（e1RM）', total_actual: '实测 1RM 总成绩', pr_e1rm: 'e1RM ≈ {n} kg', pr_e1rm_note: 'e1RM（估算 1RM）= 重量 ×（1 + 次数 ÷ 30），Epley 公式；做 1 次就是实测。总成绩 = 深蹲 + 卧推 + 硬拉。', pr_need_three: '三项都录入后显示总成绩', pr_best_from: '{kg}×{reps}',
@@ -64,6 +69,11 @@ const zh = {
 export type Key = keyof typeof zh;
 
 const en: Record<Key, string> = {
+  holiday_theme: 'Holiday themes', holiday_theme_desc: 'When a holiday is on, accents, a home greeting and a challenge appear. Turn this off to stay on the everyday look.',
+  holiday_preview: 'Preview a holiday (dev)', holiday_preview_desc: 'Look at a holiday that is not current yet, without changing the date. “Auto” follows today.',
+  holiday_auto: 'Auto', holiday_off_preview: 'Everyday',
+  holiday_name_christmas: 'Christmas / New Year', holiday_name_cny: 'Chinese New Year', holiday_name_lantern: 'Lantern Festival',
+  challenge_progress: '{n} / {t} days', challenge_done: 'Done!', challenge_local: 'Counted from workout days you finish on this device. No account.',
   ref_squat: 'Squat e1RM', ref_bench: 'Bench e1RM', ref_deadlift: 'Deadlift e1RM',
   lift_squat: 'Squat', lift_bench: 'Bench', lift_deadlift: 'Deadlift', pr_reps: 'Reps', pr_group_wl: 'Weightlifting', pr_group_pl: 'Powerlifting',
   total_e1rm: 'Total (e1RM)', total_actual: 'Actual 1RM total', pr_e1rm: 'e1RM ≈ {n} kg', pr_e1rm_note: 'e1RM (estimated 1RM) = weight × (1 + reps ÷ 30), Epley formula; 1 rep is the real thing. Total = squat + bench + deadlift.', pr_need_three: 'Log all three lifts to see your total', pr_best_from: '{kg}×{reps}',

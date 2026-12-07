@@ -10,6 +10,7 @@ import { HomeModuleKey } from '../../lib/types';
 import { dateKey } from '../../lib/util';
 import { PrSummary } from '../../components/PrSummary';
 import { KcalCard } from '../../components/KcalCard';
+import { HolidayHomeBlock } from '../../components/HolidayHome';
 
 export default function Home() {
   const st = useStore();
@@ -28,6 +29,7 @@ export default function Home() {
   return (
     <Screen>
       <Header title={t('hello')} sub={dateStr} />
+      <HolidayHomeBlock />
       {settings.homeModules.filter((m) => m.on).map((m) => (
         <React.Fragment key={m.key}>{modules[m.key]()}</React.Fragment>
       ))}

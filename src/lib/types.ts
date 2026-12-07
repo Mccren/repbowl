@@ -130,6 +130,10 @@ export interface Settings {
   prs: Record<LiftKey, PR[]>; // PR history (best = highest e1RM)
   timers: Record<TimerMode, TimerCfg>;
   seedVersion?: number;
+  /** Festive colours + home banner/challenges. On by default. */
+  holidayTheme?: boolean;
+  /** 'auto' follows the calendar; a holiday id forces that theme for preview. */
+  holidayPreview?: string;
   active?: ActiveWorkout | null;
   seeded?: boolean;
 }
@@ -158,6 +162,8 @@ export const DEFAULT_SETTINGS: Settings = {
     rounds: { rounds: 5, workSec: 180, restSec: 60 },
     interval: { rounds: 8, workSec: 40, restSec: 20 },
   },
+  holidayTheme: true,
+  holidayPreview: 'auto',
   active: null,
 };
 

@@ -1,4 +1,4 @@
-# RepBowl · 一碗练 — app (v0.3.0)
+# RepBowl · 一碗练 — app (v0.4.0)
 
 Expo SDK 58 + React Native 0.88 + TypeScript + expo-router. No account, no backend, no payments.
 
@@ -25,6 +25,12 @@ npx expo export --platform web   # static web build in dist/
 - 🥇 **Weightlifting / 举重** — 10 Olympic-lift moves, %1RM sets, snatch / C&J PRs + total
 
 Each has 2 sample plans. Old v0.1/v0.2 categories migrate automatically (strength→powerlifting, core→bodybuilding, bodyweight/cardio/none→fat loss). See `src/lib/seed.ts`, `lifting.ts`, `src/app/timer.tsx`, `src/app/prs.tsx`.
+
+## Holiday themes
+Date-driven accents, a home greeting and a workout-day challenge. Definitions live in `src/lib/holidays.ts` (add a window + accents to add a holiday).
+- Christmas / New Year: 1 Dec – 5 Jan (12-day streak). A 30-day New Year challenge runs 1–30 Jan even after the colours go back to normal.
+- Chinese New Year 2027: 29 Jan – 20 Feb (New Year's Day is 6 Feb), plus Lantern Festival 19–21 Feb 2027 (the 15th day of the first lunar month is 20 Feb).
+- Settings: 「节日主题」 is on by default, with a dev preview override.
 
 ## Stubbed / not yet built
 - Pro purchase (StoreKit/IAP) — prices shown only
