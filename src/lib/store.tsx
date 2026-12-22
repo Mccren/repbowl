@@ -67,6 +67,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         timers: { ...DEFAULT_SETTINGS.timers, ...d.settings.timers },
         holidayTheme: d.settings.holidayTheme !== false,
         holidayPreview: d.settings.holidayPreview ?? 'auto',
+        timerSound: d.settings.timerSound !== false,
       };
       setData(d);
       setReady(true);

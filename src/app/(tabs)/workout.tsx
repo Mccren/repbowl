@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, Text, Vibration, View } from 'react-native';
 import { router } from 'expo-router';
 import { Btn, Card, ConfirmBtn, Field, H2, Header, Muted, Screen, s } from '../../components/ui';
@@ -7,6 +7,7 @@ import { needsMax, weightFor } from '../../lib/lifting';
 import { useStore } from '../../lib/store';
 import { C } from '../../lib/theme';
 import { fmtClock } from '../../lib/util';
+import { playCue, unlockAudio } from '../../lib/sound';
 import { checkEmbeddable, parseYouTubeId, watchUrl } from '../../lib/youtube';
 
 export default function Workout() {
@@ -43,7 +44,7 @@ export default function Workout() {
               <Text style={s.rowLabel}>{planName(plans.find((p) => p.id === x.planId)) || x.planName}</Text>
               <Muted>{new Date(x.finishedAt).toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-NZ', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</Muted>
             </View>
-            <Text style={{ color: C.muted, fontWeight: '700' }}>{x.planId.startsWith('timer:') ? t('rounds_done', { n: x.sets.length }) : t('sets_done', { n: x.sets.length })} · {fmtClock((x.finishedAt - x.startedAt) / 1000)}</Text>
+            <Text style={{ color: C.muted, fontWeight: '700' }}>{x.planId.startsWith('timer:') ? t(x.planId === 'timer:interval' ? 'rounds_done_iv' : 'rounds_done', { n: x.sets.length }) : t('sets_done', { n: x.sets.length })} · {fmtClock((x.finishedAt - x.startedAt) / 1000)}</Text>
           </Card>
         ))}
       </Screen>
@@ -71,9 +72,19 @@ function ActiveWorkoutView({ onFinished }: { onFinished: (msg: string) => void }
   useEffect(() => {
     if (a.restEndsAt && restLeft <= 0) {
       if (Platform.OS !== 'web') Vibration.vibrate(400);
+      if (Date.now() - a.restEndsAt < 3000) playCue('restDone', settings.timerSound !== false);
       updateActive((x) => ({ ...x, restEndsAt: undefined }));
     }
   }, [a.restEndsAt, restLeft <= 0]);
+
+  // 10-second warning before a long rest ends.
+  const restWarned = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (a.restEndsAt && (a.restTotal ?? 0) > 10 && Math.ceil(restLeft) === 10 && restWarned.current !== a.restEndsAt) {
+      restWarned.current = a.restEndsAt;
+      playCue('warn10', settings.timerSound !== false);
+    }
+  }, [a.restEndsAt, Math.ceil(restLeft) === 10]);
 
   if (!ex) return null;
   const totalSets = plan.exercises.reduce((n, e) => n + e.sets, 0);
@@ -82,6 +93,7 @@ function ActiveWorkoutView({ onFinished }: { onFinished: (msg: string) => void }
   const wKg = weightFor(ex, settings.prs);
 
   const toggleSet = (i: number) => {
+    unlockAudio();
     const key = `${ex.id}:${i}`;
     updateActive((x) => {
       const done = { ...x.done };

@@ -10,10 +10,19 @@ import { C } from '../../lib/theme';
 import { HOLIDAYS, HOLIDAY_PREVIEW_AUTO } from '../../lib/holidays';
 import { ReminderKey } from '../../lib/types';
 import { pad2 } from '../../lib/util';
+import { playCue, setSoundEnabled, unlockAudio } from '../../lib/sound';
+import { buildCsv, exportFileName, saveCsv } from '../../lib/exportCsv';
 
 export default function Settings() {
   const { t, settings, setSettings } = useStore();
   const [consent, setConsent] = useState(false);
+  const { plans, sessions, logs, lang } = useStore();
+  const [exportMsg, setExportMsg] = useState('');
+  const doExport = async () => {
+    const f = exportFileName();
+    const ok = await saveCsv(f, buildCsv({ plans, sessions, logs, settings }, lang));
+    setExportMsg(ok ? t('export_done', { f }) : t('export_fail'));
+  };
   const setRem = (k: ReminderKey, patch: Partial<(typeof settings.reminders)[ReminderKey]>) =>
     setSettings({ reminders: { ...settings.reminders, [k]: { ...settings.reminders[k], ...patch } } });
 
@@ -58,6 +67,12 @@ export default function Settings() {
       </Card>
 
       <Card>
+        <Row label={t('sound')} desc={t('sound_desc')} right={
+          <Toggle value={settings.timerSound !== false} onChange={(v) => { setSettings({ timerSound: v }); if (v) { setSoundEnabled(true); unlockAudio(); playCue('restDone', true); } }} />
+        } />
+      </Card>
+
+      <Card>
         <H2>{t('reminders')}</H2>
         {(['workout', 'meal', 'water'] as ReminderKey[]).map((k) => {
           const r = settings.reminders[k];
@@ -95,7 +110,7 @@ export default function Settings() {
       <Card>
         <Row label={t('pro_page')} right={<Text style={{ color: C.brand, fontWeight: '800' }}>›</Text>} onPress={() => router.push('/pro')} />
         <Row label={t('health')} desc={t('health_desc')} right={<Toggle value={false} onChange={() => {}} disabled />} />
-        <Row label={t('export')} desc={t('export_desc')} />
+        <Row label={t('export')} desc={exportMsg || t('export_desc_ok')} right={<Btn small kind="soft" title={t('export_btn')} onPress={doExport} />} onPress={doExport} />
         <View style={{ paddingTop: 12 }}>
           <Text style={s.rowLabel}>{t('privacy')}</Text>
           <Muted style={{ fontSize: 13, marginTop: 4 }}>{t('privacy_body')}</Muted>

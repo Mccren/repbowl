@@ -1,4 +1,4 @@
-# RepBowl · 一碗练 — app (v0.4.0)
+# RepBowl · 一碗练 — app (v0.5.0)
 
 Expo SDK 58 + React Native 0.88 + TypeScript + expo-router. No account, no backend, no payments.
 
@@ -35,4 +35,9 @@ Date-driven accents, a home greeting and a workout-day challenge. Definitions li
 ## Stubbed / not yet built
 - Pro purchase (StoreKit/IAP) — prices shown only
 - AI photo estimate — master switch + consent dialog only; no AI calls
-- Apple Health (P1), CSV export (P1), advanced stats (P1)
+- Apple Health (P1), advanced stats (P1)
+
+## v0.5.0
+- Timer sounds (Web Audio bells / beeps) for the round timer, interval timer and rest countdown; Settings toggle 「计时器提示音」, on by default.
+- Interval timer says 「轮」 instead of 「回合」.
+- Settings → export data: real CSV (workout history, PR records, diet logs), UTF-8 with BOM for Excel.

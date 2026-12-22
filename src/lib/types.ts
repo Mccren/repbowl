@@ -134,6 +134,8 @@ export interface Settings {
   holidayTheme?: boolean;
   /** 'auto' follows the calendar; a holiday id forces that theme for preview. */
   holidayPreview?: string;
+  /** Timer sound cues (bells / beeps). On by default. */
+  timerSound?: boolean;
   active?: ActiveWorkout | null;
   seeded?: boolean;
 }
@@ -164,6 +166,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   holidayTheme: true,
   holidayPreview: 'auto',
+  timerSound: true,
   active: null,
 };
 

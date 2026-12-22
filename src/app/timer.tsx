@@ -7,6 +7,7 @@ import { useStore } from '../lib/store';
 import { C } from '../lib/theme';
 import { TimerCfg, TimerMode } from '../lib/types';
 import { fmtClock, uid } from '../lib/util';
+import { playCue, unlockAudio } from '../lib/sound';
 
 const READY = 5; // seconds of "get ready" before round 1
 type Seg = { kind: 'ready' | 'work' | 'rest'; dur: number; round: number };
@@ -29,6 +30,9 @@ export default function Timer() {
   const mode: TimerMode = params.mode === 'interval' ? 'interval' : 'rounds';
   const { t, settings, setSettings, logSession } = useStore();
   const cfg = settings.timers[mode];
+  const soundOn = settings.timerSound !== false;
+  const soundRef = useRef(soundOn);
+  soundRef.current = soundOn;
   const setCfg = (patch: Partial<TimerCfg>) => setSettings({ timers: { ...settings.timers, [mode]: { ...cfg, ...patch } } });
 
   const segs = useMemo<Seg[]>(() => {
@@ -49,6 +53,7 @@ export default function Timer() {
   const startedWall = useRef(0);
   const lastSeg = useRef(-1);
   const savedRef = useRef(false);
+  const warnedSeg = useRef(-1);
 
   useEffect(() => {
     if (status !== 'running') return;
@@ -69,6 +74,7 @@ export default function Timer() {
       setStatus('done');
       setAcc(total * 1000);
       if (Platform.OS !== 'web') Vibration.vibrate([0, 500, 200, 500, 200, 800]);
+      playCue(mode === 'rounds' ? 'roundEnd' : 'interval', soundRef.current);
       if (!savedRef.current) {
         savedRef.current = true;
         const nm = `${mode === 'rounds' ? '🥊' : '⏱'} ${cfg.rounds} × ${fmtClock(cfg.workSec)} / ${fmtClock(cfg.restSec)}`;
@@ -78,14 +84,28 @@ export default function Timer() {
         });
       }
     } else if (lastSeg.current !== idx) {
-      if (lastSeg.current !== -1 && Platform.OS !== 'web') Vibration.vibrate(seg.kind === 'work' ? 700 : 350);
+      if (lastSeg.current !== -1) {
+        if (Platform.OS !== 'web') Vibration.vibrate(seg.kind === 'work' ? 700 : 350);
+        // Combat: bell at the start of a round, double bell when a round ends. Intervals: a beep at every change.
+        if (mode === 'rounds') playCue(seg.kind === 'work' ? 'roundStart' : 'roundEnd', soundRef.current);
+        else playCue('interval', soundRef.current);
+      }
       lastSeg.current = idx;
     }
   }, [idx, finished, status]);
 
-  const start = () => { if (!startedWall.current) startedWall.current = Date.now(); setStartedAt(Date.now()); setNow(Date.now()); setStatus('running'); };
+  // 10-second warning before a round / interval / rest ends (only for phases longer than 10 s).
+  useEffect(() => {
+    if (status !== 'running' || finished || seg.kind === 'ready') return;
+    if (seg.dur > 10 && left === 10 && warnedSeg.current !== idx) {
+      warnedSeg.current = idx;
+      playCue('warn10', soundRef.current);
+    }
+  }, [idx, left, status, finished]);
+
+  const start = () => { unlockAudio(); if (!startedWall.current) startedWall.current = Date.now(); setStartedAt(Date.now()); setNow(Date.now()); setStatus('running'); };
   const pause = () => { setAcc(acc + (Date.now() - startedAt)); setStatus('paused'); };
-  const reset = () => { setStatus('idle'); setAcc(0); lastSeg.current = -1; savedRef.current = false; startedWall.current = 0; };
+  const reset = () => { setStatus('idle'); setAcc(0); lastSeg.current = -1; savedRef.current = false; warnedSeg.current = -1; startedWall.current = 0; };
 
   const idle = status === 'idle';
   const isWork = !finished && seg.kind === 'work';
@@ -104,7 +124,7 @@ export default function Timer() {
           {idle ? fmtClock(cfg.workSec) : status === 'done' ? '0:00' : fmtClock(left)}
         </Text>
         <Text style={{ color: '#ffffffcc', fontWeight: '700' }}>
-          {t('tm_round', { n: idle ? 1 : Math.max(1, status === 'done' ? cfg.rounds : seg.round || 1), N: cfg.rounds })}
+          {t(mode === 'interval' ? 'tm_round_iv' : 'tm_round', { n: idle ? 1 : Math.max(1, status === 'done' ? cfg.rounds : seg.round || 1), N: cfg.rounds })}
         </Text>
         <View style={{ height: 8, alignSelf: 'stretch', backgroundColor: '#ffffff33', borderRadius: 99, marginTop: 14, overflow: 'hidden' }}>
           <View style={{ height: '100%', width: `${idle ? 0 : status === 'done' ? 100 : (into / segLen) * 100}%`, backgroundColor: '#fff' }} />
@@ -121,7 +141,7 @@ export default function Timer() {
       {idle ? (
         <Card style={{ gap: 14 }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 18 }}>
-            <Stepper label={t('tm_rounds')} value={cfg.rounds} min={1} onChange={(v) => setCfg({ rounds: Math.min(30, v) })} />
+            <Stepper label={t(mode === 'interval' ? 'tm_rounds_iv' : 'tm_rounds')} value={cfg.rounds} min={1} onChange={(v) => setCfg({ rounds: Math.min(30, v) })} />
             <Stepper label={t('tm_work')} value={cfg.workSec} min={5} step={mode === 'rounds' ? 30 : 5} onChange={(v) => setCfg({ workSec: v })} />
             <Stepper label={t('tm_rest')} value={cfg.restSec} min={0} step={mode === 'rounds' ? 15 : 5} onChange={(v) => setCfg({ restSec: v })} />
           </View>
